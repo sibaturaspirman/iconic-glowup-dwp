@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#02050F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glow Up">
+<title>Iconic Make Over</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/IQOS-Bold.otf" as="font" type="font/otf" crossorigin>
+<link rel="preload" href="fonts/IQOS-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face { font-family: "IQOS"; src: url("fonts/IQOS-Light.ttf") format("truetype"); font-weight: 100 300; font-display: swap; }
+@font-face { font-family: "IQOS"; src: url("fonts/IQOS-Regular.ttf") format("truetype"); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "IQOS"; src: url("fonts/IQOS-Bold.otf") format("opentype"); font-weight: 600 900; font-display: swap; }
+/* Iconic Make Over (main version, 10 Nov 2026): the flow and layout of v2 (Figma "AI Glam Corner", eyes only: Home →
+   consent → eye camera + Capture aura → 3-2-1 → loading with the eye reading → result + QR + Finish) in the KV DWP skin
+   (user's call: the engagement goes back to the DWP skin; the Guardian flow of the old v1 is archived in
+   iconic-makeover-archive-v1/, the VEEV skin stays in iconic-makeover-v2/). Tablet portrait (user's call 13 Nov 2026,
+   was the TV portrait 1080×1920: backup/index-tv-portrait-2026-11-13.html), designed at 800×1280, main button 300×64. KV DWP skin: the portrait KV on the beat, the KV ring on Home only, white titles,
+   cyan pill buttons with the light outline, card-bg panels and cards with the 2 px cyan line, cyan edge bars.
+   Brand palette (Curious Beats x DWP): primary #0DECFF, secondary #E5FDFF, bg #02050F, panel #03163D, accent #1A208D */
+:root {
+  --void: #02050f; --night: #03163d; --cyan: #0decff; --ice: #e5fdff; --indigo: #1a208d; --text: #fff; --muted: rgba(255, 255, 255, .75);
+  --band: linear-gradient(90deg, rgba(3, 22, 61, 0), rgba(3, 22, 61, .7) 17%, rgba(3, 22, 61, .88) 33%, rgba(3, 22, 61, .88) 67%, rgba(3, 22, 61, .7) 83%, rgba(3, 22, 61, 0));
+  --f: "IQOS", system-ui, "Segoe UI", sans-serif; color-scheme: dark;
+}
+/* The faded-out info band (code kept from v2, hidden): it shows only with body.bands (CONFIG.infoBand = true). */
+body:not(.bands) { --band: none; }
+html, body { height: 100%; margin: 0; }
+[hidden] { display: none !important; }
+body { background: #000; color: var(--text); font-family: var(--f); overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 6px; }
+
+#stage { position: absolute; left: 50%; top: 50%; width: 800px; height: 1280px; overflow: hidden; translate: -50% -50%; background: var(--void) url("background-web.png") center / cover no-repeat; }
+#bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }   /* the KV on the beat (drawStage) */
+.bar { position: absolute; left: 0; right: 0; height: 8px; background: url("edge-bar.png") center / 100% 100%; z-index: 100; pointer-events: none; }
+.bar.top { top: 0; } .bar.bot { bottom: 0; }
+
+.screen { position: absolute; inset: 0; animation: screenIn .5s ease both; }
+@keyframes screenIn { from { opacity: 0; } }
+/* DWP type: white uppercase titles with a dark lift for legibility over the KV (not a glow) */
+.title { margin: 0; font-weight: 700; text-transform: uppercase; font-size: 56px; line-height: 1.06; letter-spacing: .03em; text-align: center; text-wrap: balance;
+  color: #fff; text-shadow: 0 2px 18px rgba(2, 5, 15, .7); }
+.sub { margin: 0; font-size: 22px; line-height: 1.4; color: rgba(255, 255, 255, .85); text-align: center; text-shadow: 0 1px 10px rgba(2, 5, 15, .9); }
+/* DWP main button (tablet standard 300×64): cyan pill, 2 px light outline, dark type, no glow */
+.next { display: inline-flex; align-items: center; justify-content: center;
+  width: 300px; height: 64px; padding: 0 20px; box-sizing: border-box; border-radius: 999px; border: 2px solid #9ff7ff;
+  background: var(--cyan); color: var(--void);
+  font-weight: 700; font-size: 20px; letter-spacing: .12em; text-transform: uppercase; transition: opacity .2s; }
+.next:active { background: #7ff3ff; }
+.foot { position: absolute; left: 0; right: 0; top: 1172px; display: grid; justify-items: center; }
+
+/* ===== Home: the KV ring (ring.webp) centred, breathing with the beat, title + line inside its hole, the button
+   32 px under the ring (ring 685 wide, hole centre y 680: ring visible y 330–970, button y 1002–1066) ===== */
+#ringCv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* lockup on every screen (user's call 10 Nov 2026): 360 wide, y 64–123, above the screens, not tappable */
+.logo { position: absolute; top: 64px; left: 50%; translate: -50% 0; width: 360px; z-index: 50; pointer-events: none; filter: drop-shadow(0 2px 10px rgba(2, 5, 15, .7)); }
+.home-mark { position: absolute; left: 0; right: 0; top: 680px; translate: 0 -50%; display: grid; gap: 16px; justify-items: center; }
+#s-home .title { font-size: 54px; line-height: 1.04; }
+#s-home .sub { max-width: 300px; font-size: 20px; text-wrap: balance; }
+#s-home .foot { top: 1002px; }
+
+/* ===== Consent ===== */
+#s-consent { display: grid; align-content: center; justify-items: center; }
+.consent { width: 640px; display: grid; justify-items: center; text-align: center; }
+.consent-icon { width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; box-sizing: border-box;
+  border: 2px solid var(--cyan); background: rgba(3, 22, 61, .85); color: var(--cyan); }
+.consent-icon svg { width: 48px; height: 74px; }
+.consent h1 { margin: 24px 0 0; font-size: 34px; font-weight: 700; text-shadow: 0 2px 18px rgba(2, 5, 15, .7); }
+.consent p { margin: 0; font-size: 19px; line-height: 1.5; text-transform: uppercase; text-shadow: 0 1px 10px rgba(2, 5, 15, .9); }
+.consent .en { margin-top: 40px; }
+.consent hr { width: 576px; border: 0; border-top: 1.5px solid rgba(13, 236, 255, .35); margin: 28px 0; }
+.consent .next { margin-top: 52px; }
+
+/* ===== Camera: the full face in a 4R card (2:3, the output's ratio): 552×828 (x 124, y 308–1136) under the lockup,
+   title above (ends y 280), the button 36 px below (1172–1236); the countdown takes the button's place ===== */
+.top-title { position: absolute; left: 0; right: 0; top: 150px; }
+.card { position: absolute; box-sizing: border-box; border: 2px solid var(--cyan); border-radius: 16px; background: var(--void); overflow: hidden; box-shadow: 0 18px 44px rgba(0, 0, 0, .6); }
+.card canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cam-head { position: absolute; left: 0; right: 0; bottom: calc(1280px - 280px); display: grid; gap: 12px; justify-items: center; }   /* ends 28 px above the card */
+.card.face-card { top: 308px; left: 124px; width: 552px; height: 828px; }   /* y 308–1136, camera and loading */
+.cam-wait { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 40px; box-sizing: border-box;
+  font-weight: 700; font-size: 28px; line-height: 1.2; letter-spacing: .06em; text-align: center; color: #fff;
+  text-shadow: 0 2px 18px rgba(2, 5, 15, .7); pointer-events: none; }
+#s-camera .foot { top: 1172px; }                                            /* y 1172–1236 */
+.count { position: absolute; left: 0; right: 0; top: 1136px; height: 136px; display: grid; place-items: center; pointer-events: none; }
+.count b { font-size: 112px; line-height: 1; font-weight: 700; color: var(--ice); text-shadow: 0 2px 40px rgba(2, 5, 15, .8); }
+.count b.pop { animation: pop .9s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes pop { from { transform: scale(1.45); opacity: 0; } 25% { opacity: 1; } to { transform: scale(1); } }
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.flash.go { animation: flash .6s ease-out; }
+@keyframes flash { from { opacity: .9; } }
+
+/* ===== Loading: the captured photo in the same card as the camera, read with the sweep + eye landmarks; the line under
+   the card (y 1152) and the progress strip under it (copy left, percentage right, thin bar, y 1196–1236) ===== */
+.under-card { position: absolute; left: 0; right: 0; top: 1150px; font-size: 20px; }
+.scan-status { position: absolute; left: 200px; top: 1196px; width: 400px; display: grid; grid-template-columns: 1fr auto; row-gap: 10px; align-items: end; }
+.scan-status p { margin: 0; font-size: 18px; color: var(--ice); text-shadow: 0 1px 10px rgba(2, 5, 15, .8); }
+.scan-status .pct { font-weight: 700; font-size: 22px; line-height: 1; color: var(--cyan); font-variant-numeric: tabular-nums; }
+.scan-bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .2); overflow: hidden; }
+.scan-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--ice)); }
+
+/* ===== Result: title, the output image (4R), a card-bg panel with the QR and "Scan to download", Finish, and a small
+   countdown back to Home ===== */
+/* under the lockup (y 64–123): title y 150–243, image 440×660 (y 262–922), panel y 942–1132 (QR 150), FINISH y 1154–1218 */
+#s-final .top-title { top: 150px; font-size: 44px; }
+#s-final .card { top: 262px; left: 180px; width: 440px; height: 660px; }
+#s-final .foot { top: 1154px; }
+.takeaway { position: absolute; left: 80px; top: 942px; width: 640px; box-sizing: border-box; padding: 20px; display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center;
+  border: 2px solid var(--cyan); border-radius: 16px; background: var(--void) url("card-bg.webp") center / cover no-repeat; }
+#qr { width: 150px; height: 150px; box-sizing: border-box; padding: 10px; background: #fff; border-radius: 10px; display: grid; place-items: center; }
+.takeaway h2 { margin: 0 0 8px; font-size: 30px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; line-height: 1.06; color: #fff; }
+.takeaway p { margin: 0; font-size: 19px; line-height: 1.45; color: var(--muted); }
+.reset-note { position: absolute; left: 0; right: 0; top: 1236px; margin: 0; text-align: center; font-size: 16px; color: var(--muted); font-variant-numeric: tabular-nums; text-shadow: 0 1px 8px rgba(2, 5, 15, .9); }
+/* Result preview (client 24 Nov 2026, from their reference video): the card tilts left ⇄ right in 3D like a
+   lenticular print in the hand; BEFORE shows tilted one way, AFTER the other (no labels). Thin vertical lens lines on
+   top (the same texture as in the files, drawn here at screen resolution so it doesn't moiré when scaled down). */
+#s-final .card { transform-origin: 50% 50%; will-change: transform; }
+.lens-tex { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay; opacity: .3;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.5) 0 1px, rgba(0,0,0,.5) 1px 2px, rgba(128,128,128,0) 2px 3px); }
+#qr img, #qr canvas { width: 100% !important; height: auto !important; display: block; }
+@media (prefers-reduced-motion: reduce) { .screen, .count b.pop { animation: none; } }
+</style>
+</head>
+<body data-screen="s-home">
+<div id="stage">
+  <canvas id="bg" aria-hidden="true"></canvas>
+
+  <!-- Home -->
+  <section class="screen" id="s-home" aria-label="Iconic Glow Up">
+    <canvas id="ringCv" aria-hidden="true"></canvas>
+    <div class="home-mark">
+      <h1 class="title">Iconic<br>glow up</h1>
+      <p class="sub">Strike a pose. Unlock a new look.</p>
+    </div>
+    <div class="foot"><button class="next" id="startBtn">Tap to start</button></div>
+  </section>
+
+  <!-- Consent -->
+  <section class="screen" id="s-consent" aria-label="Before you continue" hidden>
+    <div class="consent">
+      <div class="consent-icon"><svg viewBox="0 0 72 110" aria-hidden="true"><rect x="27" y="6" width="18" height="66" rx="9" fill="currentColor"/><circle cx="36" cy="94" r="10" fill="currentColor"/></svg></div>
+      <h1>Before you continue…</h1>
+      <p class="en">Hey, we hope you enjoy your photo at this event which is for personal use only, so if you share it with others, don't link it to any message or content from IQOS, BONDS, dan ZYN including #IQOS #BONDS #ZYN #STAYCURIOUS</p>
+      <hr>
+      <p lang="id">Halo, kami berharap Anda menyukai foto Anda di event ini untuk kepentingan pribadi saja, jika Anda membagikannya kepada orang lain, mohon untuk tidak mengaitkannya dengan konten atau pesan dari IQOS, BONDS, dan ZYN termasuk penggunaan #IQOS #BONDS #ZYN #STAYCURIOUS</p>
+      <button class="next" id="agreeBtn">Agree &amp; continue</button>
+    </div>
+  </section>
+
+  <!-- Camera + countdown -->
+  <section class="screen" id="s-camera" aria-label="Show your curious side" hidden>
+    <div class="cam-head"><h1 class="title" id="camTitle">Show your<br>curious side!</h1></div>
+    <div class="card face-card"><canvas id="camCv" width="1200" height="1800"></canvas><p class="cam-wait" id="camWait" hidden>Prepare Camera…</p></div>
+    <div class="foot" id="captureFoot"><button class="next" id="captureBtn">Take photo</button></div>
+    <div class="count" id="count" hidden><b id="countNum">3</b></div>
+    <div class="flash" id="flash"></div>
+  </section>
+
+  <!-- AI loading -->
+  <section class="screen" id="s-loading" aria-label="Your iconic look is on its way" hidden>
+    <div class="cam-head"><h1 class="title">Your iconic look<br>is on its way…</h1></div>
+    <div class="card face-card"><canvas id="scanCv" width="1200" height="1800"></canvas></div>
+    <p class="sub under-card">Uncovering a different side of you…</p>
+    <div class="scan-status"><p id="scanLine"></p><span class="pct" id="scanPct">0%</span><div class="scan-bar"><i id="scanBar"></i></div></div>
+  </section>
+
+  <!-- Result + QR -->
+  <section class="screen" id="s-final" aria-label="Your iconic look" hidden>
+    <h1 class="title top-title">Your iconic look<br>is here</h1>
+    <div class="card" id="finalCard"><canvas id="finalCv" width="1200" height="1800"></canvas><div class="lens-tex"></div></div>
+    <div class="takeaway">
+      <div id="qr" aria-label="QR code to download your photo"></div>
+      <div><h2>Download your<br>iconic look</h2><p id="qrNote">Scan the QR code with your phone and save your photo.</p></div>
+    </div>
+    <div class="foot"><button class="next" id="finishBtn">Finish</button></div>
+    <p class="reset-note" id="resetNote"></p>
+  </section>
+
+  <!-- the lockup on every screen (user's call 10 Nov 2026), same place as on Home -->
+  <img class="logo" src="logo-lockup-white.png" alt="Curious Beats x DWP 2026 Jakarta">
+  <div class="bar top"></div><div class="bar bot"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ===== Operator config: set endpoints before going live ===== */
+const CONFIG = {
+  countdown: 3,                   // 3-2-1 before the photo
+  loadingSeconds: 6,              // simulated AI make-up generation
+  idleResetSeconds: 60,           // consent / camera untouched → Home
+  finalResetSeconds: 60,          // result screen → Home
+  // Temporary (same NRG-Lite upload as Taste Experience): POST multipart name, phone, file (AFTER JPEG) → JSON { file: url }
+  uploadEndpoint: "https://photo-ai-iims.zirolu.id/v1/taufest",
+  uploadAuth: "de2e0cc3-65da-48a4-8473-484f29386d61:xZC8Zo4DAWR5Yh6Lrq4QE3aaRYJl9lss",
+  infoBand: false,                // the faded-out band behind the Home line and the loading block (hidden for now)
+};
+document.body.classList.toggle("bands", CONFIG.infoBand);
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const W = 800, H = 1280;          // tablet portrait (13 Nov 2026; was the 1080×1920 TV)
+const C = {};                     // current visitor
+let screen = "s-home";
+
+/* ===== Navigation + idle reset ===== */
+let idleTimer;
+function go(id) {
+  $$(".screen").forEach(s => { s.hidden = s.id !== id; });
+  screen = id; document.body.dataset.screen = id;
+  armIdle();
+}
+function armIdle() {
+  clearTimeout(idleTimer);
+  if (screen === "s-home" || screen === "s-loading" || screen === "s-final" || C.busy) return;   // the result has its own countdown
+  idleTimer = setTimeout(goHome, CONFIG.idleResetSeconds * 1000);
+}
+addEventListener("pointerdown", armIdle, true);
+function goHome() {
+  stopCamera(); clearInterval(C.finalTick);
+  qrUploadGen++;
+  if (qrUploadCtrl) { try { qrUploadCtrl.abort(); } catch {} qrUploadCtrl = null; }
+  Object.assign(C, { busy: false, camWait: false, look: null, photo: null, image: null, layers: null, id: null, eyes: null, eyesP: null, eyesRead: false });
+  const wait = $("#camWait"); if (wait) wait.hidden = true;
+  go("s-home");
+}
+$("#startBtn").addEventListener("click", () => go("s-consent"));
+$("#agreeBtn").addEventListener("click", openCamera);
+$("#finishBtn").addEventListener("click", goHome);
+
+/* ===== Photo geometry =====
+   The photo is the output itself: 1200×1800 (4R, 2:3), shown live in the 750×1125 card. The visitor's face is assumed
+   at OFACE (face units: u across −1…1, v down −1 forehead … 1 chin); the make-up is placed in those units. Prototype:
+   the real build finds the face with landmark detection and the AI model does the make-up. */
+const OW = 1200, OH = 1800;
+const OFACE = { cx: 600, cy: 736, rx: 343, ry: 444 };
+
+/* ===== Camera ===== */
+const video = document.createElement("video"); video.playsInline = true; video.muted = true;
+async function startCamera() {
+  if (C.stream) return;
+  try {
+    C.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    video.srcObject = C.stream; await video.play();
+  } catch { C.stream = null; }
+}
+function stopCamera() {
+  if (C.stream) C.stream.getTracks().forEach(t => t.stop());
+  C.stream = null; video.srcObject = null;
+}
+const live = () => !!(C.stream && video.videoWidth);
+
+/* Paints the visitor into a 1200×1800 photo: the camera mirrored and cover-fit, or (no camera) the dummy photo */
+function paintPhoto(x) {
+  if (live()) {
+    const vw = video.videoWidth, vh = video.videoHeight, s = Math.max(OW / vw, OH / vh);
+    x.save(); x.translate(OW, 0); x.scale(-1, 1);
+    x.drawImage(video, (OW - vw * s) / 2, (OH - vh * s) / 2, vw * s, vh * s);
+    x.restore();
+  } else {
+    const d = dummyFrame();
+    if (d) x.drawImage(d, 0, 0); else { x.fillStyle = "#1c0a4a"; x.fillRect(0, 0, OW, OH); }
+  }
+}
+
+/* Dummy visitor for review without a camera: the user's sample photo (dummy-face.png). Its face is measured in photo
+   px (eye line centre, eyes→lips span as ry, head tilt) and placed on OFACE, over a blurred copy of itself. Built once. */
+const DUMMY = { cx: 655, cy: 750, ry: 472, tilt: Math.atan2(55, 275) };
+const dummyImg = new Image(); dummyImg.src = "dummy-face.png";
+let dummyCv = null;
+function dummyFrame() {
+  if (dummyCv || !dummyImg.naturalWidth) return dummyCv;
+  const w = dummyImg.naturalWidth, h = dummyImg.naturalHeight, f = 110;
+  const L = document.createElement("canvas"); L.width = w; L.height = h;   // the photo with feathered edges
+  const g = L.getContext("2d"); g.drawImage(dummyImg, 0, 0);
+  g.globalCompositeOperation = "destination-out";
+  const edge = (x0, y0, x1, y1, r) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, "#000"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(...r); };
+  edge(0, 0, f, 0, [0, 0, f, h]); edge(w, 0, w - f, 0, [w - f, 0, f, h]); edge(0, 0, 0, f, [0, 0, w, f]); edge(0, h, 0, h - f, [0, h - f, w, f]);
+  dummyCv = document.createElement("canvas"); dummyCv.width = OW; dummyCv.height = OH;
+  const x = dummyCv.getContext("2d"), F = OFACE;
+  x.fillStyle = "#0b0420"; x.fillRect(0, 0, OW, OH);
+  const c = Math.max(OW / w, OH / h) * 1.15;
+  x.filter = "blur(24px) brightness(.8)"; x.drawImage(dummyImg, (OW - w * c) / 2, (OH - h * c) / 2, w * c, h * c); x.filter = "none";
+  const s = F.ry / DUMMY.ry;
+  x.save(); x.translate(F.cx, F.cy - F.ry * .03); x.rotate(-DUMMY.tilt); x.scale(s, s); x.drawImage(L, -DUMMY.cx, -DUMMY.cy); x.restore();
+  return dummyCv;
+}
+
+/* ===== The AI make-up (prototype). 24 Nov 2026 (client): pink cherry blossom on BOTH eyes, from the client's two-eye
+   art (it replaces the one-eye version of 23 Nov). Each eye of the art is laid exactly on its eye: the art's eye-hole
+   corners (outer, inner, in the file's px) go onto that eye's two corners, so it is scaled and turned with the eye, and
+   stretched a little up/down to the lid opening (EYE_FIT). It is blended into the skin (MAKEUP): a bit transparent,
+   part of it multiplied so the skin tone shows through. With more than one look, one is picked at random per visitor
+   (C.look); each needs its corners measured. ===== */
+const EYE_LOOKS = [
+  { file: "eye-look-cherry.webp",   // 2050×767, both eyes (client 24 Nov 2026); from eye-look-cherry-source.png
+    // per eye, in the file's px: hole corners (outer, inner), lid opening, the farthest flower point, the file's x range
+    // for this eye (part) and where its flower mesh starts (mesh: from the outer side up to that x)
+    left:  { outer: [412, 413.5], inner: [805, 457.2], open: 124, far: [37, 413.5], part: [0, 1025], meshTo: 470 },
+    right: { outer: [1640, 413.7], inner: [1245, 458.3], open: 124, far: [2012, 413.7], part: [1025, 2050], meshTo: 1582 } },
+].map(L => Object.assign(L, { img: Object.assign(new Image(), { src: L.file }) }));
+const MAKEUP = { opacity: .82, multiply: .45 };   // overall opacity · share drawn as multiply (skin shows through)
+const EYE_FIT = { minStretch: .85, maxStretch: 1.2 };   // limits of the up/down fit to the lid opening
+const EYE_GAP = .82, EYE_LINE = -.095;
+/* no face found (offline): the left eye where OFACE puts it */
+function fixedEye(side) {   // side −1: the eye on the left of the photo, +1: on the right
+  const F = OFACE, cx = F.cx + side * EYE_GAP / 2 * F.rx, cy = F.cy + EYE_LINE * F.ry, w = .485 * EYE_GAP * F.rx;
+  return { outer: [cx + side * w / 2, cy], inner: [cx - side * w / 2, cy], open: null };
+}
+/* Flowers on the face, not floating (client 23 Nov 2026): the part of the art beyond the outer eye corner (the flowers)
+   is bent onto the face. Row by row (across the eye line) it is squeezed outward-to-inward so it ends just inside the
+   face edge at that height (FACE_FIT.margin), following the curve of the temple/cheekbone; near the eye it is left as
+   drawn (FACE_FIT.keep). Whatever would still pass the face edge fades out softly (FACE_FIT.feather). The face edge is
+   the MediaPipe face oval (or the OFACE ellipse without tracking). Done with a small triangle mesh (FACE_FIT grid). */
+const FACE_FIT = { margin: .06, keep: .35, minSqueeze: .62, feather: .1, cols: 14, rows: 18 };   // margin/feather in eye widths; minSqueeze: flowers never narrower than this (no distorted petals), the rest fades at the edge
+function rayExit(o, u, poly) {   // distance from o along u to where it leaves the polygon (o inside), or Infinity
+  let best = Infinity;
+  for (let i = 0, n = poly.length; i < n; i++) {
+    const p = poly[i], q = poly[(i + 1) % n], ex = q[0] - p[0], ey = q[1] - p[1];
+    const den = u[0] * ey - u[1] * ex; if (Math.abs(den) < 1e-9) continue;
+    const t = ((p[0] - o[0]) * ey - (p[1] - o[1]) * ex) / den, w = ((p[0] - o[0]) * u[1] - (p[1] - o[1]) * u[0]) / den;
+    if (t > 0 && w >= 0 && w <= 1) best = Math.min(best, t);
+  }
+  return best;
+}
+function ovalOf(F) { return Array.from({ length: 48 }, (_, i) => { const t = i / 48 * 2 * Math.PI; return [F.cx + F.rx * Math.cos(t), F.cy + F.ry * Math.sin(t)]; }); }
+function drawTri(g, img, s0, s1, s2, d0, d1, d2) {   // the image triangle s0-s1-s2 drawn onto d0-d1-d2
+  const cx = (d0[0] + d1[0] + d2[0]) / 3, cy = (d0[1] + d1[1] + d2[1]) / 3, grow = p => { const dx = p[0] - cx, dy = p[1] - cy, l = Math.hypot(dx, dy) || 1; return [p[0] + dx / l * .7, p[1] + dy / l * .7]; };
+  const D = [grow(d0), grow(d1), grow(d2)];   // a hair bigger so the seams don't show
+  const x1 = s1[0] - s0[0], y1 = s1[1] - s0[1], x2 = s2[0] - s0[0], y2 = s2[1] - s0[1], det = x1 * y2 - x2 * y1; if (!det) return;
+  const u1 = d1[0] - d0[0], v1 = d1[1] - d0[1], u2 = d2[0] - d0[0], v2 = d2[1] - d0[1];
+  const A = (u1 * y2 - u2 * y1) / det, B = (v1 * y2 - v2 * y1) / det, Cc = (u2 * x1 - u1 * x2) / det, Dd = (v2 * x1 - v1 * x2) / det;
+  g.save(); g.beginPath(); g.moveTo(...D[0]); g.lineTo(...D[1]); g.lineTo(...D[2]); g.closePath(); g.clip();
+  g.setTransform(A, B, Cc, Dd, d0[0] - A * s0[0] - Cc * s0[1], d0[1] - B * s0[0] - Dd * s0[1]);
+  g.drawImage(img, 0, 0); g.restore();
+}
+/* one eye of the art (P = EYE_LOOKS[..].left/right) onto one detected eye, drawn into g (the make-up layer) */
+function drawEye(g, img, P, eye, oval) {
+  const hx = P.inner[0] - P.outer[0], hy = P.inner[1] - P.outer[1], hw = Math.hypot(hx, hy);
+  const ex = eye.inner[0] - eye.outer[0], ey = eye.inner[1] - eye.outer[1], ew = Math.hypot(ex, ey);
+  const s = ew / hw;
+  const k = eye.open ? Math.min(EYE_FIT.maxStretch, Math.max(EYE_FIT.minStretch, (eye.open / ew) / (P.open / hw))) : 1;
+  // the art's eye line laid on the eye's: outer → outer, inner → inner (scaled, turned), stretched a little across it
+  const T = new DOMMatrix().translateSelf(eye.outer[0], eye.outer[1]).rotateSelf(Math.atan2(ey, ex) * 180 / Math.PI)
+    .scaleSelf(s, s * k).rotateSelf(-Math.atan2(hy, hx) * 180 / Math.PI).translateSelf(-P.outer[0], -P.outer[1]);
+  const base = p => { const q = T.transformPoint({ x: p[0], y: p[1] }); return [q.x, q.y]; };
+  const O = eye.outer, u = [-ex / ew, -ey / ew], v = [-u[1], u[0]];   // u: outward from the eye, v: across
+  const margin = FACE_FIT.margin * ew;
+  const far = base(P.far), dmax = (far[0] - O[0]) * u[0] + (far[1] - O[1]) * u[1];
+  const warp = p => {   // p: art px → photo px, the flowers squeezed in to the face edge at their height
+    const q = base(p), d = (q[0] - O[0]) * u[0] + (q[1] - O[1]) * u[1]; if (d <= 0) return q;
+    const h = (q[0] - O[0]) * v[0] + (q[1] - O[1]) * v[1], o = [O[0] + v[0] * h, O[1] + v[1] * h];
+    const fit = Math.max(.25 * ew, rayExit(o, u, oval) - margin);
+    if (!isFinite(fit) || dmax <= fit) return q;
+    const t = FACE_FIT.keep * fit, f = Math.max(FACE_FIT.minSqueeze, (fit - t) / Math.max(1, dmax - t)), d2 = d <= t ? d : t + (d - t) * f;
+    return [q[0] + u[0] * (d2 - d), q[1] + u[1] * (d2 - d)];
+  };
+  const H0 = img.naturalHeight, outerLeft = P.outer[0] < P.inner[0];
+  const [m0, m1] = outerLeft ? [P.part[0], P.meshTo] : [P.meshTo, P.part[1]];   // the flower side
+  const [e0, e1] = outerLeft ? [P.meshTo, P.part[1]] : [P.part[0], P.meshTo];   // the eye side, as drawn
+  g.save(); g.setTransform(T); g.beginPath(); g.rect(e0 - (outerLeft ? 1 : 0), 0, e1 - e0 + 1, H0); g.clip(); g.drawImage(img, 0, 0); g.restore();
+  const C_ = FACE_FIT.cols, R = FACE_FIT.rows, Q = [];
+  for (let j = 0; j <= R; j++) for (let i = 0; i <= C_; i++) { const sp = [m0 + (m1 - m0) * i / C_, H0 * j / R]; Q.push([sp, warp(sp)]); }
+  for (let j = 0; j < R; j++) for (let i = 0; i < C_; i++) {
+    const a0 = Q[j * (C_ + 1) + i], a1 = Q[j * (C_ + 1) + i + 1], a2 = Q[(j + 1) * (C_ + 1) + i], a3 = Q[(j + 1) * (C_ + 1) + i + 1];
+    drawTri(g, img, a0[0], a1[0], a2[0], a0[1], a1[1], a2[1]); drawTri(g, img, a1[0], a3[0], a2[0], a1[1], a3[1], a2[1]);
+  }
+  return ew;
+}
+/* both eyes (24 Nov 2026: the client's two-eye art), into one layer, faded at the face edge, blended into the skin */
+function drawMakeup(x, eyes, a = 1) {
+  const L = EYE_LOOKS[C.look ?? 0]; if (a <= 0 || !L.img.naturalWidth) return;
+  const oval = eyes.left.oval || ovalOf(OFACE);
+  const m = document.createElement("canvas"); m.width = OW; m.height = OH;
+  const g = m.getContext("2d");
+  const ew = Math.max(drawEye(g, L.img, L.left, eyes.left, oval), drawEye(g, L.img, L.right, eyes.right, oval));
+  const mk = document.createElement("canvas"); mk.width = OW; mk.height = OH;   // soft face mask
+  const mg = mk.getContext("2d"); mg.filter = `blur(${Math.round(FACE_FIT.feather * ew)}px)`;
+  mg.beginPath(); oval.forEach((p, i) => i ? mg.lineTo(...p) : mg.moveTo(...p)); mg.closePath(); mg.fillStyle = "#000"; mg.fill();
+  g.globalCompositeOperation = "destination-in"; g.drawImage(mk, 0, 0);
+  x.save();
+  x.globalAlpha = a * MAKEUP.opacity * (1 - MAKEUP.multiply); x.drawImage(m, 0, 0);
+  x.globalCompositeOperation = "multiply"; x.globalAlpha = a * MAKEUP.opacity * MAKEUP.multiply; x.drawImage(m, 0, 0);
+  x.restore();
+}
+
+/* ===== Real eye tracking (user's call 12 Nov 2026: visitors won't always stand in the centre). MediaPipe Face
+   Landmarker reads the captured photo once (IMAGE mode, loaded in the background when the page opens); each eye is
+   the midpoint of its two corners (landmarks 33/133 and 362/263), so the make-up follows where the eyes really are,
+   how far apart they are (face size) and the head tilt. If the model can't load (offline) or no face is found within
+   FACE_TRACK.timeoutMs, the old fixed placement (OFACE) is used. ===== */
+const FACE_TRACK = {
+  lib: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14",
+  model: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+  timeoutMs: 4000,
+};
+const tracker = { lm: null, loading: null };
+function loadTracker() {
+  return tracker.loading ||= (async () => {
+    try {
+      const { FilesetResolver, FaceLandmarker } = await import(`${FACE_TRACK.lib}/vision_bundle.mjs`);
+      const files = await FilesetResolver.forVisionTasks(`${FACE_TRACK.lib}/wasm`);
+      const opts = d => ({ baseOptions: { modelAssetPath: FACE_TRACK.model, delegate: d }, runningMode: "IMAGE", numFaces: 1 });
+      tracker.lm = await FaceLandmarker.createFromOptions(files, opts("GPU")).catch(() => FaceLandmarker.createFromOptions(files, opts("CPU")));
+    } catch (e) { console.warn("Face tracking unavailable, using the fixed eye position", e); }
+    return tracker.lm;
+  })();
+}
+/* → { l, r: eye centres [x, y], left: { outer, inner, open } of the eye on the left of the picture } in px, or null */
+async function findEyes(img) {
+  const lm = await Promise.race([loadTracker(), new Promise(r => setTimeout(r, FACE_TRACK.timeoutMs))]);
+  if (!lm) return null;
+  try {
+    const p = lm.detect(img).faceLandmarks?.[0]; if (!p) return null;
+    const pt = i => [p[i].x * img.width, p[i].y * img.height];
+    const mid = (i, j) => [(p[i].x + p[j].x) / 2 * img.width, (p[i].y + p[j].y) / 2 * img.height];
+    const eyeOf = (c1, c2, up, lo) => { const A = pt(c1), B = pt(c2);
+      return { A, B, open: Math.hypot(pt(up)[0] - pt(lo)[0], pt(up)[1] - pt(lo)[1]) }; };
+    const a = mid(33, 133), b = mid(362, 263), ea = eyeOf(33, 133, 159, 145), eb = eyeOf(362, 263, 386, 374);
+    // left = the eye on the left of the picture; its outer corner is its left one
+    const OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109];
+    const oval = OVAL.map(pt);   // the face edge, for the flowers (FACE_FIT)
+    ea.oval = eb.oval = oval;
+    const [L_, R_] = a[0] < b[0] ? [ea, eb] : [eb, ea];   // outer corners: the left one on the left eye, the right one on the right eye
+    const side = (E, outerIsLeft) => { const [lo, hi] = E.A[0] < E.B[0] ? [E.A, E.B] : [E.B, E.A]; Object.assign(E, outerIsLeft ? { outer: lo, inner: hi } : { outer: hi, inner: lo }); };
+    side(L_, true); side(R_, false);
+    return a[0] < b[0] ? { l: a, r: b, left: ea, right: eb } : { l: b, r: a, left: eb, right: ea };
+  } catch { return null; }
+}
+/* face units around the detected eyes (for the scan mesh; its eye rings sit at u ±.41, v −.06) + the head tilt */
+function faceFromEyes(e) {
+  const gap = Math.hypot(e.r[0] - e.l[0], e.r[1] - e.l[1]), rx = gap / .82, ry = rx * OFACE.ry / OFACE.rx;
+  return { cx: (e.l[0] + e.r[0]) / 2, cy: (e.l[1] + e.r[1]) / 2 + .06 * ry, rx, ry, tilt: Math.atan2(e.r[1] - e.l[1], e.r[0] - e.l[0]) };
+}
+loadTracker();   // warm up while the visitor is on Home / consent
+
+/* ===== Full face again (user's call 10 Nov 2026, no longer eyes only): the camera shows the whole 4R frame (2:3,
+   1200×1800 photo space) and the photo is that frame. The make-up stays on the eyes (OFACE, face units). ===== */
+function takePhoto() {
+  const cv = document.createElement("canvas"); cv.width = OW; cv.height = OH;
+  const x = cv.getContext("2d"); x.filter = "contrast(1.05) saturate(1.06)"; paintPhoto(x); x.filter = "none";
+  return cv;
+}
+
+/* ===== Output: a lenticular print (user's call 13 Nov 2026, again), so 2 layers of the same 4R (1200×1800):
+   BEFORE = the photo as taken, AFTER = the same photo with the AI make-up on the detected eyes. Both layers carry the
+   same dressing (soft dark fade on top with the lockup, cyan edge bars), so only the make-up changes when the print
+   is tilted. The print vendor interlaces the two layers for their lens. ===== */
+const KV = new Image(); KV.src = "background-web.png";   // portrait KV DWP (the stage background)
+const LOGO = new Image(); LOGO.src = "logo-lockup-white.png";
+const BAR = new Image(); BAR.src = "edge-bar.png";
+/* DRG comment 23 Nov 2026: no branded material on the output (the lockup and its dark top fade are gone), only the edge bars */
+function dressLayer(x) {
+  if (BAR.naturalWidth) { x.drawImage(BAR, 0, 0, OW, 10); x.drawImage(BAR, 0, OH - 10, OW, 10); }
+}
+/* Thin vertical lens lines on both layers (client 24 Nov 2026, for the lenticular): a repeating 1-px-column profile
+   (LENS_TEX.profile, grey 128 = no change) laid over the photo in overlay mode at LENS_TEX.strength. Period 6 px at
+   1200 px wide = 50 lines per inch at 300 dpi. In the files (print, QR download); the screen shows its own copy. */
+const LENS_TEX = { profile: [235, 175, 120, 70, 95, 160], strength: .22 };
+let lensPattern = null;
+function lensTexture(x) {
+  if (!lensPattern) {
+    const c = document.createElement("canvas"); c.width = LENS_TEX.profile.length; c.height = 1;
+    const g = c.getContext("2d"); LENS_TEX.profile.forEach((v, i) => { g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(i, 0, 1, 1); });
+    lensPattern = x.createPattern(c, "repeat");
+  }
+  x.save(); x.globalCompositeOperation = "overlay"; x.globalAlpha = LENS_TEX.strength; x.fillStyle = lensPattern; x.fillRect(0, 0, OW, OH); x.restore();
+}
+function composeLayer(x, after, k = 1) {
+  x.drawImage(C.photo, 0, 0, OW, OH);
+  if (after) drawMakeup(x, C.eyes || { left: fixedEye(-1), right: fixedEye(1) }, Math.max(0, Math.min(1, k)));
+  dressLayer(x);
+}
+/* before/after = the files (with the lens lines); show.before/after = the same without them, for the screen preview */
+function makeLayers() {
+  const cv = () => { const c = document.createElement("canvas"); c.width = OW; c.height = OH; return c; };
+  const L = { show: {} };
+  for (const k of ["before", "after"]) {
+    const sc = cv(); composeLayer(sc.getContext("2d"), k === "after"); L.show[k] = sc;
+    const fc = cv(), fx = fc.getContext("2d"); fx.drawImage(sc, 0, 0); lensTexture(fx); dressLayer(fx); L[k] = fc;
+  }
+  return L;
+}
+/* Result preview: the card tilts in 3D, swinging between −TILT.angle (BEFORE) and +TILT.angle (AFTER) every
+   TILT.period seconds; the picture changes over a narrow band around facing straight (TILT.band, degrees), as a
+   lenticular print does. Starts tilted on BEFORE. */
+const TILT = { angle: 24, period: 4, band: 5, perspective: 1600 };
+function drawLenticular(now) {
+  const L = C.layers; if (!L) return;
+  const t = (now - C.lentiT0) / 1000, th = -TILT.angle * Math.cos(2 * Math.PI * t / TILT.period);
+  $("#finalCard").style.transform = `perspective(${TILT.perspective}px) rotateY(${th.toFixed(2)}deg)`;
+  const z = Math.min(1, Math.max(0, (th + TILT.band) / (2 * TILT.band))), k = z * z * (3 - 2 * z);
+  if (k === C.lentiShown) return;   // holding: nothing to redraw
+  finX.globalAlpha = 1; finX.drawImage(L.show.before, 0, 0);
+  if (k > 0) { finX.globalAlpha = k; finX.drawImage(L.show.after, 0, 0); finX.globalAlpha = 1; }
+  C.lentiShown = k;
+}
+
+/* ===== Camera → countdown → photo ===== */
+const camCv = $("#camCv"), camX = camCv.getContext("2d");
+/* The camera opens plain (the live eye window + Capture aura); the eye reading runs on the photo during loading
+   (user's call 10 Nov 2026: the scan had been on the camera first, the user flipped it). */
+function setCamWait(on) {
+  C.camWait = on;
+  $("#camWait").hidden = !on;
+  if (on) $("#captureFoot").hidden = true;
+  else if (screen === "s-camera" && $("#count").hidden) $("#captureFoot").hidden = false;
+}
+async function openCamera() {
+  go("s-camera");
+  $("#camTitle").innerHTML = "Show your<br>curious side!";
+  $("#count").hidden = true;
+  setCamWait(true);   // the card stays empty until the first frame — no dummy face while the camera opens
+  await startCamera();
+  if (screen !== "s-camera") return;
+  if (C.stream && !live()) {
+    await new Promise(resolve => {
+      let done = false;
+      const finish = () => { if (done) return; done = true; video.removeEventListener("loadeddata", finish); resolve(); };
+      video.addEventListener("loadeddata", finish);
+      setTimeout(finish, 2000);
+    });
+  }
+  if (screen !== "s-camera") return;
+  setCamWait(false);
+}
+$("#captureBtn").addEventListener("click", async () => {
+  C.busy = true; clearTimeout(idleTimer);
+  $("#captureFoot").hidden = true; $("#count").hidden = false;
+  $("#camTitle").innerHTML = "Hold your<br>pose!";   // the title during 3-2-1 (copy feedback 23 Nov 2026)
+  const b = $("#countNum");
+  for (let n = CONFIG.countdown; n > 0; n--) {
+    if (screen !== "s-camera") return;
+    b.textContent = n; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+    beep(880, .12);
+    await new Promise(r => setTimeout(r, 1000));
+  }
+  if (screen !== "s-camera") return;
+  C.photo = takePhoto();
+  $("#count").hidden = true;
+  const fl = $("#flash"); fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go");
+  beep(1400, .2);
+  setTimeout(() => { stopCamera(); C.busy = false; generate(); }, 450);
+});
+let ac;
+function beep(freq, dur = .12, vol = .2) {
+  try {
+    ac = ac || new AudioContext();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = freq; g.gain.setValueAtTime(vol, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + dur);
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
+  } catch {}
+}
+
+/* ===== AI loading (simulated): the eye photo is read first (first 60%: sweep + landmarks), then the look is made ===== */
+const LOAD_LINES = ["Preparing your photo…", "Creating your new look…", "Adding the finishing touches…", "Almost ready…"];   // copy feedback 23 Nov 2026
+async function generate() {
+  if (C.look == null) C.look = Math.floor(Math.random() * EYE_LOOKS.length);
+  C.scanK = 0; C.eyes = null; C.eyesRead = false;
+  C.eyesP = findEyes(C.photo).then(e => { C.eyes = e; C.eyesRead = true; return e; });   // the real eye positions
+  go("s-loading");
+  const t0 = performance.now(), dur = CONFIG.loadingSeconds * 1000;
+  await new Promise(done => (function tick(now) {
+    if (screen !== "s-loading") return done();
+    const k = Math.min(1, (now - t0) / dur);
+    C.scanK = Math.min(1, k / .6);
+    $("#scanBar").style.width = k * 100 + "%"; $("#scanPct").textContent = Math.round(k * 100) + "%";
+    $("#scanLine").textContent = LOAD_LINES[Math.min(LOAD_LINES.length - 1, Math.floor(k * LOAD_LINES.length))];
+    k < 1 ? requestAnimationFrame(tick) : done();
+  })(t0));
+  if (screen === "s-loading") showResult().catch(e => { console.error("Result failed", e); goHome(); });   // never hang on loading
+}
+
+/* ===== Result + QR =====
+   The card opens at once. The AFTER file is uploaded in the background (same API as Taste Experience, for now);
+   the QR encodes the public URL from JSON field `file`. BEFORE stays on the device for the print vendor. */
+const QR_NOTE = "Scan the QR code with your phone and save your photo.";
+const QR_FAIL = "QR code could not be generated. Please check the device’s internet connection.";
+let qrUploadCtrl = null, qrUploadGen = 0;
+function drawQr(url) {
+  const box = $("#qr");
+  box.innerHTML = "";
+  if (window.QRCode) new QRCode(box, { text: url, width: 400, height: 400, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+  else box.textContent = "QR unavailable";
+  $("#qrNote").textContent = QR_NOTE;
+}
+async function prepareQr(gen) {
+  const box = $("#qr"), note = $("#qrNote");
+  box.innerHTML = "";
+  note.textContent = "Preparing your QR code…";
+  if (qrUploadCtrl) { try { qrUploadCtrl.abort(); } catch {} }
+  const ctrl = qrUploadCtrl = new AbortController();
+  try {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) throw new Error("offline");
+    const blob = await new Promise(r => C.layers.after.toBlob(r, "image/jpeg", .92));
+    if (!blob || gen !== qrUploadGen) return;
+    const fd = new FormData();
+    fd.append("name", "Iconic Glow Up");
+    fd.append("phone", "1");
+    fd.append("file", blob, `iconic-glowup-${C.id}.jpg`);
+    const res = await fetch(CONFIG.uploadEndpoint, {
+      method: "POST", body: fd, signal: ctrl.signal,
+      headers: { Authorization: CONFIG.uploadAuth, Accept: "application/json" },
+    });
+    if (!res.ok) throw new Error("Upload failed (HTTP " + res.status + ")");
+    const json = await res.json();
+    if (!json || typeof json.file !== "string") throw new Error("Upload response has no file URL");
+    if (gen !== qrUploadGen) return;
+    C.downloadUrl = json.file;
+    drawQr(json.file);
+  } catch (err) {
+    if (gen !== qrUploadGen || (err && err.name === "AbortError")) return;
+    console.error("QR upload failed", err);
+    box.innerHTML = "";
+    note.textContent = QR_FAIL;
+  } finally {
+    if (gen === qrUploadGen) qrUploadCtrl = null;
+  }
+}
+async function showResult() {
+  if (C.eyesP) await C.eyesP;   // make-up goes on the detected eyes (falls back to the fixed position)
+  C.layers = makeLayers(); C.image = C.layers.after;
+  C.id = `IM-${Date.now().toString(36).toUpperCase()}-${Math.floor(Math.random() * 9000 + 1000)}`;
+  go("s-final");
+  C.lentiT0 = performance.now(); C.lentiShown = null; drawLenticular(C.lentiT0);
+  prepareQr(++qrUploadGen);
+  let left = CONFIG.finalResetSeconds;   // small countdown back to Home under the panel
+  const note = () => { $("#resetNote").textContent = `Returning to start in ${left}s`; };
+  note(); clearInterval(C.finalTick);
+  C.finalTick = setInterval(() => { left--; if (left <= 0) return goHome(); note(); }, 1000);
+}
+
+/* ===== Frame loop: the KV DWP on the beat behind everything (+ the ring on Home), the live camera in its 4R card,
+   and the eye reading on loading (the result is drawn once when it opens). ===== */
+const bgCv = $("#bg"), bgx = bgCv.getContext("2d"), finX = $("#finalCv").getContext("2d");
+const scanCv = $("#scanCv"), scanX = scanCv.getContext("2d");
+/* live camera on the camera screen: the whole 4R frame */
+function drawCam() {
+  if (C.camWait) { camX.clearRect(0, 0, OW, OH); return; }   // "Prepare Camera…" sits on the card; dummy only if the camera never starts
+  paintPhoto(camX);
+}
+/* loading: the captured photo is read (as the old v1 scan): a sweep line runs down the card and the eye landmarks
+   appear where it has passed; once read they stay, breathing softly, while the look is generated */
+function drawScan(now) {
+  const w = scanCv.width, h = scanCv.height, x = scanX;
+  if (!C.photo) return;
+  // the landmarks follow the detected eyes; until the reading is back only the sweep runs
+  const F = !C.eyesRead ? null : C.eyes ? faceFromEyes(C.eyes) : OFACE;
+  x.drawImage(C.photo, 0, 0, w, h);
+  if (C.scanK < 1) {
+    const y = h * ((now / 1200) % 1), sg = x.createLinearGradient(0, y - 110, 0, y);
+    sg.addColorStop(0, "rgba(13,236,255,0)"); sg.addColorStop(1, "rgba(13,236,255,.35)");
+    x.fillStyle = sg; x.fillRect(0, y - 110, w, 110);
+    x.fillStyle = "rgba(229,253,255,.9)"; x.fillRect(0, y - 2, w, 4);
+    if (F) drawMesh(x, F, C.scanK, 1);
+  } else if (F) drawMesh(x, F, 1, .6 + .2 * Math.sin(now / 300));
+}
+/* Eye landmarks in face units (as the old v1 scan): brows, lids, irises, under-eye lines, bridge of the nose. DWP
+   colours: cyan links, ice dots, cyan glow. k: how far the reading has swept down (0…1); a: opacity */
+const MESH = (() => {
+  const ring = (cu, cv, ru, rvTop, rvBot, n) => Array.from({ length: n + 1 }, (_, i) => { const a = i / n * Math.PI * 2, s = Math.sin(a); return [cu + Math.cos(a) * ru, cv + s * (s < 0 ? rvTop : rvBot)]; });
+  const lines = [[[0, -.3], [0, -.16], [0, -.02], [0, .12]]];
+  for (const s of [-1, 1]) lines.push(
+    [[s * .16, -.26], [s * .24, -.31], [s * .36, -.35], [s * .5, -.33], [s * .63, -.27]],
+    ring(s * .41, -.06, .19, .075, .055, 12),
+    ring(s * .41, -.065, .055, .055, .055, 8),
+    [[s * .2, .05], [s * .41, .1], [s * .62, .04]],
+  );
+  return lines;
+})();
+function drawMesh(x, F, k, a) {
+  if (a <= 0) return;
+  const P = ([u, v]) => [F.cx + u * F.rx, F.cy + v * F.ry], lim = -.42 + k * .62, w = F.rx / 148;
+  x.save(); x.globalAlpha = a; x.lineWidth = 1.4 * w; x.strokeStyle = "rgba(13,236,255,.6)"; x.fillStyle = "#e5fdff";
+  if (F.tilt) { x.translate(F.cx, F.cy); x.rotate(F.tilt); x.translate(-F.cx, -F.cy); }   // follow the head tilt
+  x.shadowColor = "#0decff"; x.shadowBlur = 6 * w;
+  for (const L of MESH) {
+    const on = p => p[1] < lim;
+    x.beginPath(); L.forEach((p, i) => { if (i && on(p) && on(L[i - 1])) { x.moveTo(...P(L[i - 1])); x.lineTo(...P(p)); } }); x.stroke();
+    for (const p of L.filter(on)) { x.beginPath(); x.arc(...P(p), 2.4 * w, 0, Math.PI * 2); x.fill(); }
+  }
+  x.restore();
+}
+/* KV DWP stage behind every screen, alive with the beat (as the other DWP engagements): slow drift and breathing,
+   a little push on each kick, haze in the middle and an indigo floor wash. Full light on every screen (no dark
+   overlay, as the old v1); full pulse on Home, calmer on the steps. No sweeping laser lines. */
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function kickAt(now, bpm = 124) {
+  const ph = (now / 1000 % (60 / bpm)) / (60 / bpm);
+  return ph < .08 ? Math.sin(ph / .08 * Math.PI / 2) : Math.pow(1 - (ph - .08) / .92, 2.4);
+}
+function drawStage(x, now, pulse) {
+  const ts = now / 1000, drift = reduceMotion ? 0 : 1, p = kickAt(now) * pulse * (reduceMotion ? .3 : 1);
+  x.fillStyle = "#02050f"; x.fillRect(0, 0, W, H);
+  if (!KV.naturalWidth) return p;
+  const sc = Math.max(W / KV.naturalWidth, H / KV.naturalHeight) * (1.05 + .012 * Math.sin(ts * .11) * drift + p * .008);
+  const sw = KV.naturalWidth * sc, sh = KV.naturalHeight * sc;
+  const dx = (W - sw) / 2 + Math.sin(ts * .07) * W * .01 * drift, dy = (H - sh) / 2 + Math.cos(ts * .09) * H * .006 * drift;
+  x.drawImage(KV, dx, dy, sw, sh);
+  x.globalCompositeOperation = "lighter";
+  const hx = dx + sw * .5, hy = dy + sh * .38, hz = x.createRadialGradient(hx, hy, 0, hx, hy, Math.max(sw, sh) * .45);
+  hz.addColorStop(0, `rgba(80,200,230,${.07 + .04 * Math.sin(ts * .8) * drift + p * .1})`); hz.addColorStop(1, "rgba(80,200,230,0)");
+  x.fillStyle = hz; x.fillRect(0, 0, W, H);
+  const fl = x.createLinearGradient(0, H * .65, 0, H);
+  fl.addColorStop(0, "rgba(26,32,141,0)"); fl.addColorStop(1, `rgba(26,32,141,${.06 + p * .16})`);
+  x.fillStyle = fl; x.fillRect(0, H * .65, W, H * .35);
+  x.globalCompositeOperation = "source-over";
+  return p;
+}
+/* Home ring: ring.webp (1500×1402, hole centred at 748,767, r ≈ 437) at 685 wide (640 tall, y 330–970), the hole
+   centred at y 680 under the lockup; it breathes outward on the kick, and a pre-blurred copy adds a soft glow. */
+const RING = { cx: 748.5, cy: 767.5, s: 685 / 1500, holeY: 680 }, ringImg = new Image(), ringCv = $("#ringCv"), rg = ringCv.getContext("2d");
+let ringGlow = null;
+ringImg.onload = () => {
+  const c = document.createElement("canvas"); c.width = ringImg.naturalWidth / 2; c.height = ringImg.naturalHeight / 2;
+  const g = c.getContext("2d"); g.filter = "blur(14px)"; g.drawImage(ringImg, 0, 0, c.width, c.height); ringGlow = c;
+};
+ringImg.src = "ring.webp";
+function drawRing(p) {
+  rg.clearRect(0, 0, W, H);
+  if (!ringImg.naturalWidth) return;
+  const s = RING.s * (1 + p * .012), w = ringImg.naturalWidth * s, h = ringImg.naturalHeight * s, x = W / 2 - RING.cx * s, y = RING.holeY - RING.cy * s;
+  rg.drawImage(ringImg, x, y, w, h);
+  if (ringGlow) { rg.save(); rg.globalCompositeOperation = "lighter"; rg.globalAlpha = .1 + p * .3; rg.drawImage(ringGlow, x, y, w, h); rg.restore(); }
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  const p = drawStage(bgx, now, screen === "s-home" ? 1 : .4);
+  if (screen === "s-home") drawRing(p);
+  if (screen === "s-camera") drawCam();
+  if (screen === "s-loading") drawScan(now);
+  if (screen === "s-final") drawLenticular(now);
+}
+
+/* Designed at 800×1280 (tablet portrait); other windows are fitted (letterboxed) */
+function fit() {
+  const z = Math.min(innerWidth / W, innerHeight / H);
+  $("#stage").style.zoom = z;
+  const dpr = Math.max(.1, Math.min(2, (devicePixelRatio || 1) * z));
+  for (const [cv, g] of [[bgCv, bgx], [ringCv, rg]]) { cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+}
+addEventListener("resize", fit); fit();
+goHome();
+requestAnimationFrame(frame);
+
+/* Review shortcuts: ?demo=consent|camera|count|loading|final (&look=1..4 picks the make-up) */
+const qs = new URLSearchParams(location.search), demo = qs.get("demo");
+if (demo) (async () => {
+  const loaded = im => im.complete ? 0 : new Promise(r => im.addEventListener("load", r, { once: true }));
+  await document.fonts.load("700 64px IQOS"); await document.fonts.load("400 26px IQOS");
+  await Promise.all([dummyImg, KV, LOGO, BAR, ...EYE_LOOKS.map(L => L.img)].map(loaded));
+  if (qs.get("look")) C.look = Math.min(Math.max(+qs.get("look") - 1, 0), EYE_LOOKS.length - 1);
+  if (demo === "consent") return go("s-consent");
+  if (demo === "camera") return openCamera();
+  if (demo === "count") { await openCamera(); $("#captureFoot").hidden = true; $("#count").hidden = false; $("#camTitle").innerHTML = "Hold your<br>pose!"; $("#countNum").textContent = "3"; return; }
+  C.photo = takePhoto();
+  if (demo === "loading") return generate();
+  if (demo === "final") {
+    if (C.look == null) C.look = Math.floor(Math.random() * EYE_LOOKS.length);
+    C.eyesP = findEyes(C.photo).then(e => { C.eyes = e; C.eyesRead = true; return e; });
+    showResult();
+  }
+})();
+</script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
+</body>
+</html>
