@@ -1,6 +1,6 @@
-/* Iconic Glow Up — installable shell. QR upload, MediaPipe, and the QR library stay on the network. */
-var CACHE = "glowup-dwp-v1";
-var PRECACHE = [
+/* Home-screen shell. Network first, so an online load always gets the latest app; the cache is only the offline fallback. */
+const CACHE = "glowup-dwp-v2";
+const SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
@@ -11,37 +11,58 @@ var PRECACHE = [
   "./logo-lockup-white.png",
   "./edge-bar.png",
   "./card-bg.webp",
-  "./eye-look-cherry.webp",
   "./dummy-face.png",
+  "./eye-look-pearl-silver.webp",
+  "./eye-look-lilac-pearl.webp",
+  "./eye-look-ice-blue.webp",
+  "./eye-look-rose-pearl.webp",
+  "./frame/wave-teal.webp",
+  "./frame/grad-lavender.webp",
   "./fonts/IQOS-Bold.otf",
   "./fonts/IQOS-Regular.ttf",
-  "./fonts/IQOS-Light.ttf"
+  "./fonts/IQOS-Light.ttf",
+  "./vendor/qrcode.min.js",
+  "./vendor/face_landmarker.task",
+  "./vendor/mediapipe/vision_bundle.mjs",
+  "./vendor/mediapipe/wasm/vision_wasm_internal.js",
+  "./vendor/mediapipe/wasm/vision_wasm_internal.wasm",
+  "./vendor/mediapipe/wasm/vision_wasm_nosimd_internal.js",
+  "./vendor/mediapipe/wasm/vision_wasm_nosimd_internal.wasm",
 ];
 
-self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(PRECACHE); }).then(function () { return self.skipWaiting(); }));
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 
-self.addEventListener("activate", function (e) {
-  e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
-  }).then(function () { return self.clients.claim(); }));
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
 });
 
-self.addEventListener("fetch", function (e) {
-  if (e.request.method !== "GET") return;
-  var url = new URL(e.request.url);
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  e.respondWith(fetch(e.request).then(function (res) {
-    if (res && res.status === 200 && res.type === "basic") {
-      var copy = res.clone();
-      caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
-    }
-    return res;
-  }).catch(function () {
-    return caches.match(e.request).then(function (cached) {
+  event.respondWith((async () => {
+    try {
+      const res = await fetch(req);
+      if (res.ok && res.type === "basic") {
+        const cache = await caches.open(CACHE);
+        cache.put(req, res.clone());
+      }
+      return res;
+    } catch (err) {
+      const cached = await caches.match(req);
       if (cached) return cached;
-      if (e.request.mode === "navigate") return caches.match("./index.html");
-    });
-  }));
+      if (req.mode === "navigate") {
+        const home = await caches.match("./index.html");
+        if (home) return home;
+      }
+      throw err;
+    }
+  })());
 });

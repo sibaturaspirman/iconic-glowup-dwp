@@ -1,10 +1,10 @@
 # Iconic Make Over · IQOS × DWP 2026
 
 Kiosk booth IQOS di DWP 2026 (Curious Beats × DWP 2026 Jakarta, 11–13 Dec 2026, JIEXPO Kemayoran).
-Pengunjung difoto, AI (masih simulasi) memberi make-up mata, hasilnya jadi **print lenticular** (before/after) dan
-**gambar hasil make-up** yang bisa diunduh lewat QR.
+Pengunjung difoto, AI (masih simulasi) memberi make-up mata, hasilnya **gambar hasil make-up**
+(satu dari 4 look biru, acak) yang bisa diunduh lewat QR. Lenticular dibatalkan 30 Nov 2026.
 
-- **Device**: tablet portrait, layar sentuh, basis desain **800×1280** (jendela lain di-fit otomatis)
+- **Device**: tablet portrait, layar sentuh, basis desain **800×1280**. Stage diskalakan supaya seluruh UI muat di layar yang terbuka (HP, tablet, jendela lain, PWA fullscreen), tanpa crop dan tanpa scroll.
 - **Skin**: KV DWP (biru gelap + cyan)
 - Satu file app: `index.html` (HTML + CSS + JS vanilla, tanpa build)
 
@@ -18,17 +18,17 @@ node server.js 5176
 
 Buka http://localhost:5176 (jangan klik dua kali `index.html`; buka lewat alamat localhost ini). Untuk melihat ukuran tablet di laptop, pakai DevTools → device toolbar → 800×1280.
 
-Di booth: Chrome kiosk mode (`chrome --kiosk <url>`), atau lewat ikon home screen (PWA, lihat di bawah). Tidak ada tombol Fullscreen di dalam app (memang sengaja).
+Di booth: Chrome kiosk mode (`chrome --kiosk <url>`). Tidak ada tombol Fullscreen di dalam app.
 
-**Add to Home Screen**: app ini PWA (`manifest.webmanifest`, `display: fullscreen`, portrait). Di tablet, buka lewat **https** atau `localhost`, lalu Add to Home Screen (Safari) atau Install (Chrome). Ikonnya membuka app layar penuh, tanpa bar browser. Butuh server yang menyajikan `manifest.webmanifest` sebagai `application/manifest+json` (`server.js` sudah begitu). Service worker menyimpan shell app; upload QR dan MediaPipe tetap lewat internet.
+**Add to Home Screen**: buka http://localhost:5176 di tablet, lalu Add to Home Screen. Ikon di home screen membuka app
+fullscreen (portrait, tanpa bar browser). Itu yang dipakai; jangan tambah tombol fullscreen di UI.
 
 **Kamera di tablet**: browser hanya mengizinkan kamera di `https://` atau `localhost`. Kalau tablet membuka app dari
 laptop lewat WiFi (`http://192.168.x.x:5176`), kamera akan diblokir. Solusi: jalankan app di tablet itu sendiri,
 pakai HTTPS (sertifikat lokal / tunnel), atau di Chrome Android aktifkan
 `chrome://flags/#unsafely-treat-insecure-origin-as-secure` untuk alamat laptop. Tanpa kamera app memakai foto dummy.
 
-**Butuh internet**: upload foto ke API QR, library QR (cdnjs), dan pendeteksi wajah MediaPipe (jsdelivr + model ±3,7 MB dari
-storage.googleapis.com). Kalau offline, QR tidak muncul dan make-up jatuh ke posisi tengah tetap.
+**Butuh internet hanya untuk upload foto** ke API GRVTY. Gambar, font, ikon, library QR, MediaPipe, dan model wajah ada di folder ini (`vendor/`) dan ikut cache PWA, jadi tidak ada request ke CDN. Kalau perangkat offline, panel unduhan disembunyikan; make-up tetap jalan dari file lokal.
 
 ## Alur
 
@@ -36,25 +36,18 @@ storage.googleapis.com). Kalau offline, QR tidak muncul dan make-up jatuh ke pos
 2. **Consent**: copy EN + ID, AGREE & CONTINUE
 3. **Kamera**: wajah penuh di kartu rasio 4R (2:3), TAKE PHOTO → judul jadi HOLD YOUR POSE! + hitung mundur 3-2-1 → foto
 4. **Loading (±6 dtk)**: foto dipindai garis sapu, titik landmark mengikuti mata yang terdeteksi, progress bar
-5. **Result**: "YOUR ICONIC LOOK IS HERE", kartu berayun miring 3D seperti print lenticular (miring satu sisi BEFORE,
-   sisi lain AFTER), panel QR "Download your iconic look", FINISH, hitung mundur 60 dtk kembali ke Home
+5. **Result**: "YOUR ICONIC LOOK IS HERE", kartu foto hasil (sudah pakai make-up, statis, look acak dari 4), panel QR "Download your iconic look", FINISH, hitung mundur 60 dtk kembali ke Home
 
-Lockup Curious Beats × DWP tampil di semua layar. Tidak ada poin, kuis, input nama.
+Lockup Curious Beats × DWP tampil di semua layar. Pojok kiri bawah layar: dot hijau (online) atau merah (offline), plus versi (`VERSION`, sekarang v0.5; naikkan setiap ada perubahan). Tidak ada poin, kuis, input nama.
 Consent/kamera tanpa sentuhan 60 dtk → kembali ke Home.
 
 ## Output
 
-| Layer | Isi | Ukuran |
-|---|---|---|
-| BEFORE | foto apa adanya + tekstur garis lensa tipis + edge bar cyan (tanpa logo/lockup) | 1200×1800 (4R, 4×6 inci, 300 dpi) |
-| AFTER | foto yang sama + make-up mata + tekstur & dressing yang sama | 1200×1800 |
-
-AFTER juga gambar yang diunduh lewat QR. Saat layar result terbuka, file AFTER di-upload (latar belakang) ke API
-yang sama dengan Taste Experience, **sementara**: `POST https://photo-ai-iims.zirolu.id/v1/taufest`, header
-`Authorization: client_id:secret`, form `name` = `Iconic Glow Up`, `phone` = `1`, `file` = JPEG. QR berisi URL
-publik dari field `file` di JSON. BEFORE tidak di-upload (API ini hanya menerima satu file); layer itu tetap
-di perangkat untuk vendor print. Interlace untuk lensa lenticular dikerjakan vendor print
-(spesifikasi lensa belum ada).
+Satu gambar 1200×1800 (4R, 4×6 inci, 300 dpi): foto + make-up mata + frame Teal aura dengan teks "CURIOSITY LOOKS GOOD ON YOU" (tanpa logo/lockup).
+Gambar ini yang tampil di result dan yang di-upload sebagai `after`. `before` adalah foto yang sama tanpa make-up dan tanpa frame.
+QR berisi `https://services.grvty.id/IGU-` + 10 karakter alfanumerik (unik tiap pengunjung) dan langsung tampil, tanpa menunggu upload selesai.
+Upload berjalan di belakang: `POST https://services.grvty.id/v1/submissions` dengan `externalUserId`, `qrId`, `after`, `before`.
+Kalau perangkat offline, QR tidak ditampilkan.
 
 ## Konfigurasi (`CONFIG` di `index.html`)
 
@@ -64,23 +57,23 @@ di perangkat untuk vendor print. Interlace untuk lensa lenticular dikerjakan ven
 | `loadingSeconds` | 6 | lama layar loading |
 | `idleResetSeconds` | 60 | consent/kamera diam → Home |
 | `finalResetSeconds` | 60 | layar hasil → Home |
-| `uploadEndpoint` | API Taste Experience | POST multipart: `name`, `phone`, `file` (AFTER JPEG) → JSON `{ file }` |
-| `uploadAuth` | kredensial yang sama | isi header `Authorization` (`client_id:secret`, tanpa prefix Basic) |
+| `uploadEndpoint` | API GRVTY | POST multipart: `externalUserId`, `qrId`, `after`, `before` |
+| `qrBase` | `https://services.grvty.id/` | isi QR = `qrBase` + `qrId` (`IGU-` + 10 karakter), langsung, tidak menunggu respons |
+| `appKey` / `appSecret` | header `x-app-key` / `x-app-secret` | kredensial upload |
 
-Konstanta lain: `FACE_TRACK` (MediaPipe + `timeoutMs` 4000), `TILT` (animasi kartu miring: ±24°, 4 dtk), `LENS_TEX` (tekstur garis lensa),
-`EYE_LOOKS` (aset make-up + titik sudut mata), `MAKEUP` (opacity 0,82, multiply 0,45), `EYE_FIT`, `FACE_FIT` (bunga mengikuti tepi wajah).
+Konstanta lain: `FACE_TRACK` (MediaPipe + `timeoutMs` 4000), `EYE_LOOKS` (aset make-up + titik sudut mata), `EYE_FIT` (lubang mata aset ditekuk ke kelopak asli), `MAKEUP` (opacity 0,75, multiply 0,45, `sparkle` 0,35 untuk kilau mutiara, tepi lembut `soften` 0,03; per look bisa beda), `FACE_FIT` (bunga mengikuti tepi wajah), `ADAPT` (blend menyesuaikan warna kulit & cahaya: kulit/lampu lebih gelap → painting lebih redup dan menyatu), `BEADS` (manik-manik digambar ulang lebih tebal di atas painting, dengan bayangan halus), `WISPS` (garis di ujung mata juga ditebalkan).
 
 ## Yang masih simulasi
 
-- **Make-up AI**: masih aset gambar (`eye-look-cherry.webp`, pink cherry blossom) di kedua mata, ditempel
+- **Make-up AI**: masih aset gambar (4 look pastel pearl acak: pearl silver, lilac pearl, ice blue, rose pearl) di kedua mata, ditempel
   ke sudut mata, di-blend ke kulit, bunganya ditekuk mengikuti tepi wajah
   (diskalakan ke jarak mata, diputar ikut kemiringan kepala). Untuk produksi diganti model AI sungguhan.
-- **Backend QR**: sementara API yang sama dengan Taste Experience (`/v1/taufest`). Ganti `uploadEndpoint` / `uploadAuth` kalau endpoint DWP sudah ada.
-- **Foto dummy** (`dummy-face.png`) dipakai kalau kamera tidak ada.
+- **Backend QR**: `POST https://services.grvty.id/v1/submissions`. QR tidak menunggu respons. Offline: panel unduhan disembunyikan.
+- **Foto dummy** (`dummy-face.png`, model baru 8 Des 2026, 1330×2000) dipakai kalau kamera tidak ada. Ganti foto = ukur ulang `DUMMY` (tengah garis mata, jarak mata ke bibir, kemiringan).
 
 ## Shortcut review
 
-`?demo=consent | camera | count | loading | final` (tambah `&look=N` kalau nanti ada lebih dari satu aset).
+`?demo=consent | camera | count | loading | final` (tambah `&look=1..4`: 1 pearl silver, 2 lilac pearl, 3 ice blue, 4 rose pearl).
 Contoh: http://localhost:5176/?demo=final
 
 ## File
@@ -88,17 +81,18 @@ Contoh: http://localhost:5176/?demo=final
 | File | Dipakai untuk |
 |---|---|
 | `index.html` | seluruh app |
-| `manifest.webmanifest` | PWA: nama, ikon, fullscreen portrait |
-| `sw.js` | service worker (syarat install + cache shell) |
-| `icons/` | ikon home screen 192 dan 512 |
+| `manifest.webmanifest` | PWA: nama, ikon, fullscreen, portrait |
+| `sw.js` | service worker (network-first, cache hanya cadangan offline) |
+| `icons/` | ikon Home Screen 192 dan 512 |
 | `server.js` | server statis lokal |
 | `background-web.png` | KV DWP portrait (background semua layar) |
 | `ring.webp` | ring segitiga KV di Home |
+| `frame/` | slicing frame result Teal aura dari klien (gelombang teal + gradasi lavender); `frame/ref/` referensi jadi |
 | `logo-lockup-white.png` | lockup Curious Beats × DWP (hanya di layar, tidak di gambar hasil) |
 | `edge-bar.png` | bar gradasi cyan atas-bawah (layar + gambar hasil) |
 | `card-bg.webp` | background panel QR |
-| `eye-look-cherry.webp` | aset make-up dua mata (transparan, lubang mata kosong) |
-| `eye-look-cherry-source.png` | sumber aset dari klien (dua mata) |
+| `eye-look-pearl-silver.webp`, `eye-look-lilac-pearl.webp`, `eye-look-ice-blue.webp`, `eye-look-rose-pearl.webp` | 4 aset make-up dua mata (transparan, lubang mata kosong), dipilih acak |
 | `dummy-face.png` | foto dummy tanpa kamera |
 | `fonts/` | font IQOS (Light, Regular, Bold) |
+| `vendor/` | QR (`qrcode.min.js`), MediaPipe 0.10.14 (bundle + wasm), model `face_landmarker.task`. Semua lokal, tidak di-load dari internet |
 | `CLAUDE.md` | konteks + aturan untuk Claude (lihat file itu) |
