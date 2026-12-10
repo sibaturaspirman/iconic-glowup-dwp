@@ -123,9 +123,10 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 6px; }
 #qr { width: 150px; height: 150px; box-sizing: border-box; padding: 10px; background: #fff; border: 0; border-radius: 10px; display: grid; place-items: center; cursor: pointer; }
 .takeaway h2 { margin: 0 0 8px; font-size: 30px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; line-height: 1.06; color: #fff; }
 .takeaway p { margin: 0; font-size: 19px; line-height: 1.45; color: var(--muted); }
-.qr-pop { position: absolute; inset: 0; z-index: 70; display: grid; place-items: center; }
+/* Outside #stage: a transformed parent would trap this and leave the KV sides uncovered. */
+.qr-pop { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; }
 .qr-pop-back { position: absolute; inset: 0; border: 0; padding: 0; background: rgba(2, 5, 15, .78); }
-.qr-pop-card { position: relative; z-index: 1; width: 560px; box-sizing: border-box; padding: 36px 36px 28px; background: #fff; border-radius: 24px; display: grid; justify-items: center; gap: 16px; }
+.qr-pop-card { position: relative; z-index: 1; width: 560px; box-sizing: border-box; padding: 36px 36px 28px; background: #fff; border-radius: 24px; display: grid; justify-items: center; gap: 16px; transform-origin: center center; }
 #qrBig { width: 488px; height: 488px; }
 .qr-pop-card p { margin: 0; font-size: 18px; line-height: 1.3; color: #03163d; text-align: center; }
 .reset-note { position: absolute; left: 0; right: 0; top: 1236px; margin: 0; text-align: center; font-size: 16px; color: var(--muted); font-variant-numeric: tabular-nums; text-shadow: 0 1px 8px rgba(2, 5, 15, .9); }
@@ -195,10 +196,6 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 6px; }
     </div>
     <div class="foot"><button class="next" id="finishBtn">Finish</button></div>
     <p class="reset-note" id="resetNote"></p>
-    <div class="qr-pop" id="qrPop" hidden>
-      <button type="button" class="qr-pop-back" id="qrPopClose" aria-label="Close"></button>
-      <div class="qr-pop-card"><div id="qrBig"></div><p>Tap outside to close</p></div>
-    </div>
   </section>
 
   <!-- the lockup on every screen (user's call 10 Nov 2026), same place as on Home -->
@@ -206,11 +203,15 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 6px; }
 </div>
 <p class="net" id="net"><i id="netDot"></i><span id="netVer"></span></p>
 <div class="bar top"></div><div class="bar bot"></div>
+<div class="qr-pop" id="qrPop" hidden>
+  <button type="button" class="qr-pop-back" id="qrPopClose" aria-label="Close"></button>
+  <div class="qr-pop-card"><div id="qrBig"></div><p>Tap outside to close</p></div>
+</div>
 
 <script src="vendor/qrcode.min.js"></script>
 <script>
 /* ===== Operator config: set endpoints before going live ===== */
-const VERSION = "0.7";       // bump the last number on every change: 0.7 → 0.8 → 0.9
+const VERSION = "0.8";       // bump the last number on every change: 0.8 → 0.9 → 1.0
 const CONFIG = {
   countdown: 3,                   // 3-2-1 before the photo
   loadingSeconds: 6,              // simulated AI make-up generation
@@ -1023,6 +1024,8 @@ function fit() {
   net.style.left = (left + 16 * z) + "px";
   net.style.bottom = (innerHeight - bottom + 16 * z) + "px";
   net.style.transform = `scale(${z})`;
+  const qrCard = $(".qr-pop-card");
+  if (qrCard) qrCard.style.transform = `scale(${z})`;
   const ringDpr = Math.max(.1, Math.min(3, screenDpr * z));
   if (Math.abs(ringDpr - fitDpr) < .01) return;
   fitDpr = ringDpr;

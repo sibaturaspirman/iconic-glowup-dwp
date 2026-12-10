@@ -7,7 +7,7 @@ baru lalu perbarui file ini.
 - Komunikasi dengan designer dalam **Bahasa Indonesia**; teks UI di app dalam **Bahasa Inggris**.
 - Cara jalan, alur, CONFIG, dan daftar file ada di `README.md`.
 - **Versi**: `VERSION` di `index.html` (tampil di pojok kiri bawah **layar**, bukan pojok stage). **Naikkan angka
-  belakang setiap ada perubahan** (v0.7 → v0.8 → v0.9), termasuk perubahan kecil. Dot di sampingnya: hijau `#3DFF8A`
+  belakang setiap ada perubahan** (v0.8 → v0.9 → v1.0), termasuk perubahan kecil. Dot di sampingnya: hijau `#3DFF8A`
   online, merah `#FF3B4A` offline. Bukan tombol (`pointer-events: none`). Merah hanya untuk dot offline ini dan logo DWP.
 
 ## Event & brief
@@ -246,3 +246,5 @@ baru lalu perbarui file ini.
   keras karena Safari tidak menjalankan `filter: blur`. Sekarang dilembutkan dengan perkecil-perbesar. Versi **v0.6**.
 - **10 Des 2026 (11)**: kotak QR di result bisa diketuk, popup QR lebih besar (488 px) di tengah. Ketuk di luar untuk
   menutup. Offline panel tetap hilang, jadi popup tidak ada. Versi **v0.7**.
+- **10 Des 2026 (12)**: latar gelap popup QR menutup seluruh layar (kiri-kanan KV ikut tertutup). Kartu QR tetap
+  di-scale bersama stage. Versi **v0.8**.
