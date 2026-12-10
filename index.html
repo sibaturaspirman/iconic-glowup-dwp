@@ -201,7 +201,7 @@ button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 6px; }
 <script src="vendor/qrcode.min.js"></script>
 <script>
 /* ===== Operator config: set endpoints before going live ===== */
-const VERSION = "0.5";       // bump the last number on every change: 0.5 → 0.6 → 0.7
+const VERSION = "0.6";       // bump the last number on every change: 0.6 → 0.7 → 0.8
 const CONFIG = {
   countdown: 3,                   // 3-2-1 before the photo
   loadingSeconds: 6,              // simulated AI make-up generation
@@ -664,6 +664,27 @@ function makeBefore() {
 const FRAME = { from: 1060, glow: "#8A5CFF", layers: [
   { img: "wave-teal", x: -170, y: 860, w: 1540 }, { img: "grad-lavender", x: 0, y: 1430, w: OW, a: .9 } ] };
 FRAME.layers.forEach(l => l.im = Object.assign(new Image(), { src: `frame/${l.img}.webp` }));
+/* A filled ellipse whose edge fades. Drawn small, then enlarged, because iPad Safari drops ctx.filter blur and the streak stayed a hard pill. */
+function drawSoftEllipse(x, cx, cy, rx, ry, color, alpha, blur) {
+  const pad = Math.ceil(blur * 3);
+  const w = Math.ceil(rx * 2 + pad * 2), h = Math.ceil(ry * 2 + pad * 2);
+  const shrink = 2 ** Math.max(1, Math.round(Math.log2(Math.max(2, blur))));
+  const sw = Math.max(1, Math.round(w / shrink)), sh = Math.max(1, Math.round(h / shrink));
+  let cur = document.createElement("canvas"); cur.width = sw; cur.height = sh;
+  const g = cur.getContext("2d");
+  g.fillStyle = color; g.globalAlpha = alpha;
+  g.beginPath(); g.ellipse(sw / 2, sh / 2, Math.max(.4, rx / shrink), Math.max(.4, ry / shrink), 0, 0, Math.PI * 2); g.fill();
+  let cw = sw, ch = sh;
+  while (cw < w || ch < h) {
+    const nw = Math.min(w, cw * 2), nh = Math.min(h, ch * 2);
+    const n = document.createElement("canvas"); n.width = nw; n.height = nh;
+    const ng = n.getContext("2d"); ng.imageSmoothingEnabled = true; ng.imageSmoothingQuality = "high";
+    ng.drawImage(cur, 0, 0, nw, nh);
+    cur = n; cw = nw; ch = nh;
+  }
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+  x.drawImage(cur, cx - w / 2, cy - h / 2);
+}
 document.fonts.load("700 96px IQOS");
 function drawFrame(x, F) {
   let g = x.createLinearGradient(0, F.from, 0, OH);   // the photo sinks into black under the slices
@@ -678,9 +699,9 @@ function drawFrame(x, F) {
   g = lg.createLinearGradient(0, F.from, 0, F.from + 260); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "#000");
   lg.fillStyle = g; lg.fillRect(0, F.from, OW, OH - F.from);
   x.drawImage(L, 0, 0);
-  x.save(); x.globalCompositeOperation = "lighter";   // the light streak on top, as in the refs
-  for (const [rx, ry, col, a, b] of [[640, 34, F.glow, .9, 26], [520, 12, "#ffffff", .8, 10], [300, 4, "#ffffff", 1, 2]]) {
-    x.filter = `blur(${b}px)`; x.globalAlpha = a; x.fillStyle = col; x.beginPath(); x.ellipse(OW / 2, 30, rx, ry, 0, 0, 7); x.fill(); }
+  x.save(); x.globalCompositeOperation = "lighter";   // light streak. Safari ignores canvas filter:blur, so the softness is a scaled copy
+  for (const [rx, ry, col, a, b] of [[640, 34, F.glow, .9, 26], [520, 12, "#ffffff", .8, 10], [300, 4, "#ffffff", 1, 2]])
+    drawSoftEllipse(x, OW / 2, 30, rx, ry, col, a, b);
   x.restore();
   x.save(); x.font = "700 96px IQOS"; x.letterSpacing = "3px"; x.textAlign = "center"; x.textBaseline = "alphabetic"; x.fillStyle = "#fff";
   const lines = [["CURIOSITY LOOKS", 1560], ["GOOD ON YOU", 1668]];

@@ -38,7 +38,7 @@ pakai HTTPS (sertifikat lokal / tunnel), atau di Chrome Android aktifkan
 4. **Loading (±6 dtk)**: foto dipindai garis sapu, titik landmark mengikuti mata yang terdeteksi, progress bar
 5. **Result**: "YOUR ICONIC LOOK IS HERE", kartu foto hasil (sudah pakai make-up, statis, look acak dari 4), panel QR "Download your iconic look", FINISH, hitung mundur 60 dtk kembali ke Home
 
-Lockup Curious Beats × DWP tampil di semua layar. Pojok kiri bawah layar: dot hijau (online) atau merah (offline), plus versi (`VERSION`, sekarang v0.5; naikkan setiap ada perubahan). Tidak ada poin, kuis, input nama.
+Lockup Curious Beats × DWP tampil di semua layar. Pojok kiri bawah layar: dot hijau (online) atau merah (offline), plus versi (`VERSION`, sekarang v0.6; naikkan setiap ada perubahan). Tidak ada poin, kuis, input nama.
 Consent/kamera tanpa sentuhan 60 dtk → kembali ke Home.
 
 ## Output

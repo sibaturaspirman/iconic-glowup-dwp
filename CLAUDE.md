@@ -7,7 +7,7 @@ baru lalu perbarui file ini.
 - Komunikasi dengan designer dalam **Bahasa Indonesia**; teks UI di app dalam **Bahasa Inggris**.
 - Cara jalan, alur, CONFIG, dan daftar file ada di `README.md`.
 - **Versi**: `VERSION` di `index.html` (tampil di pojok kiri bawah **layar**, bukan pojok stage). **Naikkan angka
-  belakang setiap ada perubahan** (v0.5 → v0.6 → v0.7), termasuk perubahan kecil. Dot di sampingnya: hijau `#3DFF8A`
+  belakang setiap ada perubahan** (v0.6 → v0.7 → v0.8), termasuk perubahan kecil. Dot di sampingnya: hijau `#3DFF8A`
   online, merah `#FF3B4A` offline. Bukan tombol (`pointer-events: none`). Merah hanya untuk dot offline ini dan logo DWP.
 
 ## Event & brief
@@ -242,3 +242,5 @@ baru lalu perbarui file ini.
 - **10 Des 2026 (9)**: titik scan naik ke dahi setelah MediaPipe lokal. Penyebabnya delegate GPU (titik tidak menempel
   ke mata) dan batas tunggu 4 dtk yang kalah dari proses wasm pertama, jadi jatuh ke posisi tetap. Sekarang CPU saja,
   model dibaca sebagai buffer, tunggu sampai 15 dtk. Versi **v0.5**.
+- **10 Des 2026 (10)**: garis cahaya ungu di atas foto (bukan aset, tiga elips `#8A5CFF` + putih). Di iPad tetap
+  keras karena Safari tidak menjalankan `filter: blur`. Sekarang dilembutkan dengan perkecil-perbesar. Versi **v0.6**.
